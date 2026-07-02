@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f766e">
+<title>خطة الدراسة | Medical Study Planner</title>
+<style>
+  :root{
+    --bg:#0b1120;
+    --bg-soft:#111a2e;
+    --card:#16223c;
+    --card-2:#1b294a;
+    --line:#26365c;
+    --text:#e8eefb;
+    --muted:#93a3c4;
+    --brand:#2dd4bf;
+    --brand-2:#38bdf8;
+    --accent:#a78bfa;
+    --good:#34d399;
+    --warn:#fbbf24;
+    --danger:#fb7185;
+    --radius:16px;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --chem:#f472b6;
+    --bio:#34d399;
+    --phys:#38bdf8;
+    --found:#fbbf24;
+    --comm:#c084fc;
+    --anat:#fb923c;
+  }
+  [data-theme="light"]{
+    --bg:#eef2fb;
+    --bg-soft:#e2e8f6;
+    --card:#ffffff;
+    --card-2:#f5f8ff;
+    --line:#dbe3f2;
+    --text:#132038;
+    --muted:#5a6a86;
+    --shadow:0 10px 30px rgba(40,60,110,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI",Tahoma,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 100% -10%, rgba(45,212,191,.10), transparent 55%),
+      radial-gradient(1000px 500px at -10% 10%, rgba(56,189,248,.10), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    line-height:1.6;
+    min-height:100vh;
+    -webkit-tap-highlight-color:transparent;
+  }
+  a{color:var(--brand)}
+  .wrap{max-width:1100px;margin:0 auto;padding:18px 16px 80px}
+
+  /* Header */
+  header.top{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:18px;border-radius:var(--radius);
+    background:linear-gradient(135deg,rgba(45,212,191,.14),rgba(56,189,248,.10));
+    border:1px solid var(--line);box-shadow:var(--shadow);margin-bottom:16px;
+  }
+  .logo{
+    width:52px;height:52px;border-radius:14px;flex:none;
+    display:grid;place-items:center;font-size:26px;
+    background:linear-gradient(135deg,var(--brand),var(--brand-2));
+    color:#04231f;box-shadow:0 6px 18px rgba(45,212,191,.35);
+  }
+  .title-block{flex:1;min-width:180px}
+  .title-block h1{font-size:clamp(18px,4.4vw,26px);letter-spacing:.2px}
+  .title-block p{color:var(--muted);font-size:13px}
+  .head-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{
+    border:1px solid var(--line);background:var(--card);color:var(--text);
+    padding:9px 14px;border-radius:12px;cursor:pointer;font-size:14px;font-weight:600;
+    display:inline-flex;align-items:center;gap:7px;transition:.15s;font-family:inherit;
+  }
+  .btn:hover{border-color:var(--brand);transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#04231f;border:none}
+  .btn.ghost{background:transparent}
+  .btn.danger:hover{border-color:var(--danger);color:var(--danger)}
+
+  /* Stat cards */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .stat{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .stat .big{font-size:clamp(22px,5vw,30px);font-weight:800;line-height:1.1}
+  .stat .lbl{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .stat .spark{position:absolute;inset-inline-end:-10px;inset-block-end:-14px;font-size:56px;opacity:.10}
+  .ring{--p:0;width:58px;height:58px;border-radius:50%;flex:none;
+    background:conic-gradient(var(--brand) calc(var(--p)*1%), var(--line) 0);
+    display:grid;place-items:center;position:relative}
+  .ring::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--card)}
+  .ring span{position:relative;font-weight:800;font-size:13px}
+  .stat.progress{display:flex;align-items:center;gap:14px}
+
+  /* Controls / plan bar */
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;box-shadow:var(--shadow);margin-bottom:16px;
+  }
+  .panel h2{font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .controls{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:12.5px;color:var(--muted);font-weight:600}
+  .field input,.field select{
+    background:var(--bg-soft);border:1px solid var(--line);color:var(--text);
+    padding:9px 12px;border-radius:11px;font-size:14px;font-family:inherit;min-width:150px;
+  }
+  .field input:focus,.field select:focus{outline:none;border-color:var(--brand)}
+  .countdown{
+    margin-inline-start:auto;text-align:center;padding:8px 16px;border-radius:12px;
+    background:linear-gradient(135deg,rgba(251,113,133,.14),rgba(167,139,250,.12));
+    border:1px solid var(--line);
+  }
+  .countdown b{font-size:26px;display:block;line-height:1}
+  .countdown small{color:var(--muted);font-size:11.5px}
+
+  /* Tabs */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{
+    border:1px solid var(--line);background:var(--card);color:var(--muted);
+    padding:9px 16px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:600;transition:.15s;font-family:inherit;
+  }
+  .tab.active{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#04231f;border:none}
+
+  /* Subjects */
+  .subject{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+  .subject-head{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;user-select:none}
+  .subject-head:hover{background:var(--card-2)}
+  .dot{width:12px;height:12px;border-radius:50%;flex:none}
+  .subject-head .sname{font-weight:800;font-size:16px;flex:1}
+  .subject-head .scount{color:var(--muted);font-size:12.5px;background:var(--bg-soft);
+    padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
+  .chev{transition:.2s;color:var(--muted)}
+  .subject.open .chev{transform:rotate(-180deg)}
+  .mini-bar{height:6px;background:var(--line);border-radius:999px;overflow:hidden;margin:0 16px 12px}
+  .mini-bar i{display:block;height:100%;border-radius:999px;transition:width .4s ease}
+  .subject-body{display:none;padding:0 12px 10px}
+  .subject.open .subject-body{display:block}
+  .cat-title{font-size:12.5px;color:var(--muted);font-weight:700;letter-spacing:.4px;
+    text-transform:uppercase;margin:12px 6px 6px;display:flex;align-items:center;gap:8px}
+  .cat-title .badge{background:var(--bg-soft);border:1px solid var(--line);border-radius:6px;
+    padding:1px 7px;font-size:11px;color:var(--muted)}
+
+  /* Lesson rows */
+  .lesson{
+    display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;
+    border:1px solid transparent;transition:.12s;
+  }
+  .lesson:hover{background:var(--card-2);border-color:var(--line)}
+  .lesson.done{opacity:.62}
+  .lesson.done .ltext{text-decoration:line-through;text-decoration-color:var(--muted)}
+  .cbox{
+    width:22px;height:22px;flex:none;border-radius:7px;border:2px solid var(--line);
+    display:grid;place-items:center;cursor:pointer;transition:.15s;background:var(--bg-soft);
+  }
+  .cbox:hover{border-color:var(--brand)}
+  .lesson.done .cbox{background:linear-gradient(135deg,var(--good),var(--brand));border-color:transparent}
+  .cbox svg{width:13px;height:13px;opacity:0;transform:scale(.4);transition:.15s}
+  .lesson.done .cbox svg{opacity:1;transform:scale(1)}
+  .ltext{flex:1;font-size:14.5px}
+  .ltext .sub{display:block;font-size:12px;color:var(--muted);font-weight:400}
+  .note-chip{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(251,191,36,.15);
+    color:var(--warn);border:1px solid rgba(251,191,36,.3);font-weight:600}
+  .pp-chip{font-size:10.5px;padding:1px 7px;border-radius:6px;background:rgba(56,189,248,.14);
+    color:var(--brand-2);border:1px solid rgba(56,189,248,.3);font-weight:600}
+  .day-chip{font-size:11px;color:var(--muted);background:var(--bg-soft);border:1px solid var(--line);
+    padding:2px 9px;border-radius:999px;white-space:nowrap}
+
+  /* Schedule view */
+  .day-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+  .day-head{display:flex;align-items:center;gap:12px;padding:12px 16px;border-inline-start:4px solid var(--brand)}
+  .day-head.today{border-inline-start-color:var(--warn);background:linear-gradient(90deg,rgba(251,191,36,.10),transparent)}
+  .day-head.past{opacity:.7}
+  .day-head .dnum{font-weight:800;font-size:15px}
+  .day-head .ddate{color:var(--muted);font-size:12.5px}
+  .day-head .today-tag{font-size:11px;background:var(--warn);color:#3a2c00;padding:2px 9px;border-radius:999px;font-weight:700}
+  .day-head .dprog{margin-inline-start:auto;font-size:12.5px;color:var(--muted)}
+  .day-body{padding:4px 10px 10px}
+  .empty{color:var(--muted);text-align:center;padding:36px 16px}
+  .empty .em{font-size:40px;display:block;margin-bottom:8px;opacity:.6}
+
+  /* Toast */
+  .toast{position:fixed;inset-block-end:20px;inset-inline:0;margin:auto;width:max-content;max-width:90%;
+    background:var(--card);border:1px solid var(--brand);color:var(--text);padding:11px 18px;border-radius:12px;
+    box-shadow:var(--shadow);opacity:0;transform:translateY(20px);transition:.25s;pointer-events:none;z-index:50;font-size:14px}
+  .toast.show{opacity:1;transform:translateY(0)}
+
+  .hidden{display:none!important}
+  footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:24px}
+
+  @media(max-width:640px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .countdown{margin-inline-start:0;width:100%}
+    .controls{gap:10px}
+    .field input,.field select{min-width:0;width:100%}
+    .field{flex:1;min-width:130px}
+    .head-actions .btn span.t{display:none}
+    .head-actions .btn{padding:9px 11px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="logo">🩺</div>
+    <div class="title-block">
+      <h1>خطة الدراسة الطبية</h1>
+      <p>Second Course — منظّم لمذاكرة كل المواد حتى موعد الامتحان</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn ghost" id="themeBtn" title="تبديل الوضع">🌙 <span class="t">الوضع</span></button>
+      <button class="btn ghost danger" id="resetBtn" title="تصفير التقدّم">↺ <span class="t">تصفير</span></button>
+    </div>
+  </header>
+
+  <!-- Stats -->
+  <section class="stats">
+    <div class="stat progress">
+      <div class="ring" id="ring"><span id="ringPct">0%</span></div>
+      <div><div class="big" id="doneCount">0</div><div class="lbl">درس مكتمل من <span id="totalCount">0</span></div></div>
+    </div>
+    <div class="stat"><div class="big" id="daysLeft">0</div><div class="lbl">يوم متبقّي للامتحان</div><span class="spark">📅</span></div>
+    <div class="stat"><div class="big" id="perDay">0</div><div class="lbl">درس/يوم مقترح</div><span class="spark">🎯</span></div>
+    <div class="stat"><div class="big" id="todayDone">0/0</div><div class="lbl">مهام اليوم</div><span class="spark">✅</span></div>
+  </section>
+
+  <!-- Plan settings -->
+  <section class="panel">
+    <h2>⚙️ إعدادات الخطة</h2>
+    <div class="controls">
+      <div class="field">
+        <label for="startDate">تاريخ البدء</label>
+        <input type="date" id="startDate">
+      </div>
+      <div class="field">
+        <label for="targetDate">تاريخ الامتحان / الهدف</label>
+        <input type="date" id="targetDate">
+      </div>
+      <div class="field">
+        <label for="restDays">أيام الراحة</label>
+        <select id="restDays">
+          <option value="none">بدون راحة (كل الأيام)</option>
+          <option value="fri">راحة الجمعة</option>
+          <option value="frisat">راحة الجمعة + السبت</option>
+        </select>
+      </div>
+      <div class="countdown">
+        <b id="cdBig">0</b>
+        <small>يوم حتى <span id="cdDate">—</span></small>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tabs -->
+  <nav class="tabs">
+    <button class="tab active" data-view="subjects">📚 حسب المادة</button>
+    <button class="tab" data-view="schedule">🗓️ الجدول اليومي</button>
+    <button class="tab" data-view="today">⭐ مهام اليوم</button>
+  </nav>
+
+  <div id="view-subjects"></div>
+  <div id="view-schedule" class="hidden"></div>
+  <div id="view-today" class="hidden"></div>
+
+  <footer>يُحفظ تقدّمك تلقائياً على هذا الجهاز · بالتوفيق يا دكتور 💪</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   DATA — all subjects & lessons
+   ============================================================ */
+const SUBJECTS = [
+  {
+    id:"chem", name:"CHEMISTRY", ar:"الكيمياء الحيوية", color:"var(--chem)", term:"Second Course",
+    cats:[
+      { id:"th", name:"THEORETICAL", ar:"نظري", lessons:[
+        "CARBOHYDRATES-1","CARBOHYDRATES-2","CARBOHYDRATES-3","AMINO-ACID",
+        "PEPTIDE & PROTEIN BONDS","LIPID-CHEMISTRY-1","LIPID-CHEMISTRY-2",
+        "ENZYMES-1","ENZYMES-2","ENZYMES-3","NUCLEIC-ACIDS",
+        "THE CELL-MEMBRANE-1","THE CELL-MEMBRANE-2"
+      ]},
+      { id:"pr", name:"PRACTICAL", ar:"عملي", lessons:[
+        {t:"آلية الامتحان",note:"مهم"},
+        {t:"توضيح دكتور إحسان",note:"مهم"},
+        "CARBOHYDRATES QUALITATIVE-1","CARBOHYDRATES QUALITATIVE-2",
+        "PROTEIN QUAL. GENERAL & SPECIFIC-1","PROTEIN QUAL. GENERAL & SPECIFIC-2",
+        "ENZYME ACHROMIC POINT & FACTORS"
+      ]}
+    ]
+  },
+  {
+    id:"bio", name:"BIOLOGY", ar:"الأحياء", color:"var(--bio)", term:"Second Course",
+    cats:[
+      { id:"th", name:"THEORETICAL", ar:"نظري", lessons:[
+        "CONNECTIVE T. -1","CONNECTIVE T. -2","CONNECTIVE T. -3","CONNECTIVE T. -4",
+        "THE BLOOD","THE CARTILAGE","THE BONE","BONE OSSIFICATION",
+        "MUSCULAR TISSUE","CONTRACTION OF MUSCLE","MENDELIAN INHERITANCE",
+        "NON-MENDELIAN GENETICS-1","NON-MENDELIAN GENETICS-2","NERVOUS TISSUE",
+        "THE NEUROGLIA","MOLECULAR-GENETIC-I","MOLECULAR-GENETIC-II",
+        "GENE-MUTATION","GENE-REPAIR","GENETIC ENGINEERING"
+      ]},
+      { id:"pr", name:"PRACTICAL", ar:"عملي", lessons:[
+        "CONNECTIVE TISSUE","THE BLOOD","THE CARTILAGE","THE BONE",
+        "MUSCULAR TISSUE","NERVOUS TISSUE"
+      ]}
+    ]
+  },
+  {
+    id:"phys", name:"PHYSICS", ar:"الفيزياء", color:"var(--phys)", term:"Second Course",
+    cats:[
+      { id:"th", name:"THEORETICAL", ar:"نظري", lessons:[
+        {t:"PHYSICS OF EYES & VISION-1"},
+        {t:"PHYSICS OF EYES & VISION-2",pp:true},
+        {t:"PHYSICS OF EYES & VISION-3",pp:true},
+        {t:"PHYSICS OF EAR & HEARING",pp:true},
+        {t:"ELECTRICITY WITHIN THE BODY-1",pp:true},
+        {t:"CARDIO-VASCULAR SYSTEM-1"},
+        {t:"ELECTRICAL SIGNAL FROM THE HEART-2"},
+        {t:"ELECTRO-CARDIO-GRAPHY"},
+        {t:"CARDIO-VASCULAR SYSTEM-2"},
+        {t:"PHYSICS OF DIAGNOSTIC X-RAYS"},
+        {t:"PHYSICS OF NUCLEAR MEDICINE & RADIATION THERAPY"}
+      ]},
+      { id:"pr", name:"PRACTICAL", ar:"عملي", lessons:[
+        {t:"VISUAL ACUITY",pp:true},
+        "SENSITIVITY OF EAR & HEARING TEST","REACTION TIME",
+        "THE STUDY OF FLOW CHARACTERISTIC OF BLOOD","PULSE-OXIMETER"
+      ]}
+    ]
+  },
+  {
+    id:"found", name:"FOUNDATION OF MEDICINE", ar:"أساسيات الطب", color:"var(--found)", term:"Second Course",
+    cats:[
+      { id:"th", name:"THEORETICAL", ar:"نظري", lessons:[
+        "CLINICAL REASONING","HEALTH-CONCEPT",
+        "NATURAL HISTORY OF DISEASE & ENVIRONMENTS",
+        "CARDIAC ARREST & BASIC LIFE SUPPORT","ADVANCE LIFE SUPPORT",
+        "COMPLEMENTARY & ALTERNATIVE MEDICINE (CAM)"
+      ]}
+    ]
+  },
+  {
+    id:"comm", name:"COMMUNICATION SKILLS", ar:"مهارات التواصل", color:"var(--comm)", term:"Second Course",
+    cats:[
+      { id:"th", name:"", ar:"", lessons:[
+        "المنهاج المُعتمد الكامل","مهارات التواصل","ملف اضافي"
+      ]}
+    ]
+  },
+  {
+    id:"anat-up", name:"ANATOMY — UPPER LIMB", ar:"التشريح — الطرف العلوي", color:"var(--anat)", term:"First Course",
+    cats:[
+      { id:"th", name:"THEORETICAL · UPPER LIMB", ar:"نظري", lessons:[
+        "INTRODUCTION","BASIC ANATOMICAL",
+        {t:"PECTORAL REGION",note:"White Lec."},
+        {t:"M. OF PECTORAL REGION & AXILLA",note:"White Lec."},
+        {t:"AXILLA",note:"White Lec."},
+        {t:"SHOULDER REGION",note:"White Lec."},
+        {t:"JOINTS OF SHOULDER & PECTORAL REGION",note:"White Lec."},
+        "THE ARM","THE FOREARM-1","THE FOREARM-2","THE WRIST & HAND"
+      ]}
+    ]
+  },
+  {
+    id:"anat-low", name:"ANATOMY — LOWER LIMB & THORAX", ar:"التشريح — الطرف السفلي والصدر", color:"var(--anat)", term:"Second Course",
+    cats:[
+      { id:"ll", name:"THEORETICAL · LOWER LIMB", ar:"نظري", lessons:[
+        "GLUTEAL-REGION","HIP-JOINT & THIGH REGION","THIGH-REGION",
+        "ANATOMY OF THE LEG-1","ANATOMY OF THE LEG-2","ANATOMY OF THE LEG-3",
+        "KNEE-JOINT","ANAT. OF THE ANKLE & FOOT-1",
+        "ANAT. OF THE ANKLE & FOOT-2","ANAT. OF THE ANKLE & FOOT-3"
+      ]},
+      { id:"tx", name:"THEORETICAL · THORAX", ar:"نظري", lessons:[
+        "SURFACE ANAT. OF CHEST","CHEST WALL","ANATOMY OF DIAPHRAGM",
+        "THORACIC CAVITY","PERI-CARDIUM & HEART","BLOOD SUPPLY OF THE HEART",
+        "ESOPHAGES","LUNGS, TRACHEA & BRONCHI"
+      ]}
+    ]
+  }
+];
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const LS_KEY = "medStudyPlanner_v1";
+const $ = (s,el=document)=>el.querySelector(s);
+const $$ = (s,el=document)=>[...el.querySelectorAll(s)];
+
+// Normalize lessons into objects with stable ids; build flat list
+const LESSONS = []; // {id, subjId, subjName, subjAr, color, catName, catAr, title, note, pp}
+SUBJECTS.forEach(su=>{
+  su.cats.forEach(cat=>{
+    cat.lessons.forEach((les,i)=>{
+      const obj = (typeof les==="string") ? {t:les} : les;
+      LESSONS.push({
+        id: `${su.id}.${cat.id}.${i}`,
+        subjId: su.id, subjName: su.name, subjAr: su.ar, color: su.color,
+        catName: cat.name, catAr: cat.ar,
+        title: obj.t, note: obj.note||null, pp: obj.pp||false
+      });
+    });
+  });
+});
+const TOTAL = LESSONS.length;
+
+const defaultState = {
+  done:{},
+  startDate: todayISO(),
+  targetDate: "2026-09-01",
+  restDays: "none",
+  theme: "dark"
+};
+let state = loadState();
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){ return Object.assign({}, defaultState, JSON.parse(raw)); }
+  }catch(e){}
+  return Object.assign({}, defaultState);
+}
+function saveState(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+/* ============================================================
+   DATE HELPERS
+   ============================================================ */
+function todayISO(){ const d=new Date(); return d.toISOString().slice(0,10); }
+function parseISO(s){ const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); }
+function fmtISO(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function daysBetween(a,b){ return Math.round((parseISO(b)-parseISO(a))/86400000); }
+const AR_DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const AR_MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function fmtNice(d){ return `${AR_DAYS[d.getDay()]} ${d.getDate()} ${AR_MONTHS[d.getMonth()]}`; }
+function isRest(d){
+  const g=d.getDay(); // 5=Fri,6=Sat
+  if(state.restDays==="fri") return g===5;
+  if(state.restDays==="frisat") return g===5||g===6;
+  return false;
+}
+
+/* ============================================================
+   SCHEDULE ENGINE
+   Interleave subjects (round-robin) so each day has variety,
+   then distribute evenly across available (non-rest) study days.
+   ============================================================ */
+function buildStudyDays(){
+  const start = state.startDate;
+  const target = state.targetDate;
+  const span = daysBetween(start, target);
+  const days = [];
+  if(span < 0) return days;
+  for(let i=0;i<=span;i++){
+    const d = addDays(parseISO(start), i);
+    days.push({ date:d, iso:fmtISO(d), rest:isRest(d), items:[] });
+  }
+  return days;
+}
+
+// Round-robin interleave lessons across subjects
+function interleavedLessons(){
+  const bySubj = {};
+  LESSONS.forEach(l=>{ (bySubj[l.subjId]=bySubj[l.subjId]||[]).push(l); });
+  const queues = Object.values(bySubj);
+  const out = [];
+  let added = true;
+  while(added){
+    added = false;
+    for(const q of queues){ if(q.length){ out.push(q.shift()); added=true; } }
+  }
+  return out;
+}
+
+function buildSchedule(){
+  const days = buildStudyDays();
+  const studyDays = days.filter(d=>!d.rest);
+  const order = interleavedLessons();
+  const lessonDayMap = {}; // lessonId -> day index (into `days`)
+  if(studyDays.length===0){
+    return {days, lessonDayMap, perDay:order.length};
+  }
+  const perDay = Math.ceil(order.length / studyDays.length);
+  let idx = 0;
+  for(const day of studyDays){
+    for(let k=0;k<perDay && idx<order.length;k++){
+      day.items.push(order[idx]);
+      lessonDayMap[order[idx].id] = days.indexOf(day);
+      idx++;
+    }
+  }
+  // leftover safety -> push onto last study day
+  while(idx<order.length){
+    const last = studyDays[studyDays.length-1];
+    last.items.push(order[idx]);
+    lessonDayMap[order[idx].id]=days.indexOf(last);
+    idx++;
+  }
+  return {days, lessonDayMap, perDay};
+}
+
+let SCHEDULE = buildSchedule();
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#04231f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+function isDone(id){ return !!state.done[id]; }
+function subjLessons(sid){ return LESSONS.filter(l=>l.subjId===sid); }
+
+function lessonRow(l, showDay){
+  const done = isDone(l.id);
+  let dayInfo = "";
+  if(showDay){
+    const di = SCHEDULE.lessonDayMap[l.id];
+    if(di!=null){ dayInfo = `<span class="day-chip">${fmtNice(SCHEDULE.days[di].date)}</span>`; }
+  }
+  const chips = [];
+  if(l.note) chips.push(`<span class="note-chip">${l.note}</span>`);
+  if(l.pp) chips.push(`<span class="pp-chip">PowerPoint</span>`);
+  return `<div class="lesson ${done?'done':''}" data-id="${l.id}">
+    <div class="cbox" role="checkbox" aria-checked="${done}" tabindex="0">${CHECK_SVG}</div>
+    <div class="ltext">${escapeHtml(l.title)} ${chips.join(" ")}</div>
+    ${dayInfo}
+  </div>`;
+}
+
+function escapeHtml(s){ return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function renderSubjects(){
+  const host = $("#view-subjects");
+  host.innerHTML = SUBJECTS.map(su=>{
+    const ls = subjLessons(su.id);
+    const done = ls.filter(l=>isDone(l.id)).length;
+    const pct = ls.length? Math.round(done/ls.length*100):0;
+    const cats = su.cats.map(cat=>{
+      const rows = cat.lessons.map((_,i)=>{
+        const l = LESSONS.find(x=>x.id===`${su.id}.${cat.id}.${i}`);
+        return lessonRow(l, true);
+      }).join("");
+      const title = (cat.name||cat.ar) ? `<div class="cat-title">${cat.name||cat.ar} <span class="badge">${cat.lessons.length}</span></div>` : "";
+      return title + rows;
+    }).join("");
+    return `<div class="subject" data-sid="${su.id}">
+      <div class="subject-head">
+        <span class="dot" style="background:${su.color}"></span>
+        <span class="sname">${su.name} <span style="color:var(--muted);font-weight:600;font-size:13px">· ${su.ar}</span></span>
+        <span class="scount">${done}/${ls.length}</span>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="mini-bar"><i style="width:${pct}%;background:${su.color}"></i></div>
+      <div class="subject-body">${cats}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderSchedule(){
+  const host = $("#view-schedule");
+  const days = SCHEDULE.days;
+  if(days.length===0){
+    host.innerHTML = emptyBox("📅","تاريخ الامتحان يسبق تاريخ البدء","عدّل التواريخ في إعدادات الخطة.");
+    return;
+  }
+  const todayI = todayISO();
+  const withItems = days.filter(d=>d.items.length>0 || d.iso===todayI);
+  host.innerHTML = withItems.map((d,i)=>{
+    const dayNum = days.indexOf(d)+1;
+    const isToday = d.iso===todayI;
+    const isPast = parseISO(d.iso) < parseISO(todayI);
+    const doneN = d.items.filter(l=>isDone(l.id)).length;
+    const cls = isToday?"today":(isPast?"past":"");
+    const rows = d.items.length? d.items.map(l=>lessonRowSchedule(l)).join("")
+      : `<div class="empty" style="padding:14px">— يوم راحة —</div>`;
+    return `<div class="day-card">
+      <div class="day-head ${cls}">
+        <div>
+          <div class="dnum">اليوم ${dayNum} ${d.rest?'· راحة':''}</div>
+          <div class="ddate">${fmtNice(d.date)}</div>
+        </div>
+        ${isToday?'<span class="today-tag">اليوم</span>':''}
+        <span class="dprog">${doneN}/${d.items.length}</span>
+      </div>
+      <div class="day-body">${rows}</div>
+    </div>`;
+  }).join("");
+}
+
+function lessonRowSchedule(l){
+  const done = isDone(l.id);
+  const chips = [];
+  if(l.note) chips.push(`<span class="note-chip">${l.note}</span>`);
+  if(l.pp) chips.push(`<span class="pp-chip">PP</span>`);
+  return `<div class="lesson ${done?'done':''}" data-id="${l.id}">
+    <div class="cbox" role="checkbox" aria-checked="${done}" tabindex="0">${CHECK_SVG}</div>
+    <div class="ltext">${escapeHtml(l.title)} ${chips.join(" ")}
+      <span class="sub"><span class="dot" style="display:inline-block;width:8px;height:8px;background:${l.color};margin-inline-end:5px;border-radius:50%"></span>${l.subjName} · ${l.catName||l.catAr}</span>
+    </div>
+  </div>`;
+}
+
+function renderToday(){
+  const host = $("#view-today");
+  const todayI = todayISO();
+  const day = SCHEDULE.days.find(d=>d.iso===todayI);
+  // include overdue (past & not done)
+  const overdue = [];
+  SCHEDULE.days.forEach(d=>{
+    if(parseISO(d.iso) < parseISO(todayI)){
+      d.items.forEach(l=>{ if(!isDone(l.id)) overdue.push(l); });
+    }
+  });
+  let html = "";
+  if(overdue.length){
+    html += `<div class="panel" style="border-color:var(--danger)">
+      <h2 style="color:var(--danger)">⚠️ متأخرات (${overdue.length})</h2>
+      ${overdue.map(l=>lessonRowSchedule(l)).join("")}
+    </div>`;
+  }
+  if(day && day.items.length){
+    const doneN = day.items.filter(l=>isDone(l.id)).length;
+    html += `<div class="panel">
+      <h2>⭐ مهام اليوم — ${fmtNice(day.date)} <span style="color:var(--muted);font-weight:600;font-size:13px">(${doneN}/${day.items.length})</span></h2>
+      ${day.items.map(l=>lessonRowSchedule(l)).join("")}
+    </div>`;
+  } else if(!overdue.length){
+    html = emptyBox("🎉","لا مهام مجدولة اليوم","إمّا يوم راحة أو خارج فترة الخطة. استمتع!");
+  } else {
+    html += emptyBox("🎉","لا مهام جديدة اليوم","ركّز على تصفية المتأخرات أعلاه.");
+  }
+  host.innerHTML = html;
+}
+
+function emptyBox(em,t,s){
+  return `<div class="panel"><div class="empty"><span class="em">${em}</span><b>${t}</b><div style="margin-top:6px">${s}</div></div></div>`;
+}
+
+/* ============================================================
+   STATS
+   ============================================================ */
+function renderStats(){
+  const done = LESSONS.filter(l=>isDone(l.id)).length;
+  const pct = TOTAL? Math.round(done/TOTAL*100):0;
+  $("#doneCount").textContent = done;
+  $("#totalCount").textContent = TOTAL;
+  $("#ringPct").textContent = pct+"%";
+  $("#ring").style.setProperty("--p", pct);
+  const dleft = Math.max(0, daysBetween(todayISO(), state.targetDate));
+  $("#daysLeft").textContent = dleft;
+  // remaining lessons over remaining study days
+  const remaining = TOTAL - done;
+  const remStudyDays = SCHEDULE.days.filter(d=>!d.rest && parseISO(d.iso)>=parseISO(todayISO())).length || 1;
+  $("#perDay").textContent = Math.ceil(remaining/remStudyDays);
+  // today
+  const day = SCHEDULE.days.find(d=>d.iso===todayISO());
+  if(day && day.items.length){
+    const dn = day.items.filter(l=>isDone(l.id)).length;
+    $("#todayDone").textContent = `${dn}/${day.items.length}`;
+  } else $("#todayDone").textContent = "—";
+  // countdown
+  $("#cdBig").textContent = dleft;
+  $("#cdDate").textContent = fmtNice(parseISO(state.targetDate));
+}
+
+/* ============================================================
+   INTERACTIONS
+   ============================================================ */
+function toggleLesson(id){
+  if(state.done[id]) delete state.done[id];
+  else state.done[id]=true;
+  saveState();
+  // update all matching rows across views
+  $$(`.lesson[data-id="${CSS.escape(id)}"]`).forEach(row=>{
+    const on = isDone(id);
+    row.classList.toggle("done", on);
+    const cb = $(".cbox",row); if(cb) cb.setAttribute("aria-checked", on);
+  });
+  renderStats();
+  refreshSubjectHeaders();
+  // refresh day counters + today view if visible
+  if(!$("#view-schedule").classList.contains("hidden")) renderSchedule();
+  if(!$("#view-today").classList.contains("hidden")) renderToday();
+}
+
+function refreshSubjectHeaders(){
+  SUBJECTS.forEach(su=>{
+    const el = $(`.subject[data-sid="${su.id}"]`);
+    if(!el) return;
+    const ls = subjLessons(su.id);
+    const done = ls.filter(l=>isDone(l.id)).length;
+    const pct = ls.length?Math.round(done/ls.length*100):0;
+    const cnt = $(".scount",el); if(cnt) cnt.textContent = `${done}/${ls.length}`;
+    const bar = $(".mini-bar i",el); if(bar) bar.style.width = pct+"%";
+  });
+}
+
+let toastTimer;
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2200);
+}
+
+function rebuildAll(){
+  SCHEDULE = buildSchedule();
+  renderSubjects();
+  renderSchedule();
+  renderToday();
+  renderStats();
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+document.addEventListener("click", e=>{
+  // lesson toggle
+  const lesson = e.target.closest(".lesson");
+  if(lesson){ toggleLesson(lesson.dataset.id); return; }
+  // subject collapse
+  const head = e.target.closest(".subject-head");
+  if(head){ head.parentElement.classList.toggle("open"); return; }
+});
+document.addEventListener("keydown", e=>{
+  if((e.key===" "||e.key==="Enter") && e.target.classList.contains("cbox")){
+    e.preventDefault();
+    const lesson = e.target.closest(".lesson");
+    if(lesson) toggleLesson(lesson.dataset.id);
+  }
+});
+
+// tabs
+$$(".tab").forEach(tab=>tab.addEventListener("click",()=>{
+  $$(".tab").forEach(t=>t.classList.remove("active"));
+  tab.classList.add("active");
+  ["subjects","schedule","today"].forEach(v=>{
+    $("#view-"+v).classList.toggle("hidden", v!==tab.dataset.view);
+  });
+  if(tab.dataset.view==="schedule") renderSchedule();
+  if(tab.dataset.view==="today") renderToday();
+}));
+
+// settings inputs
+$("#startDate").addEventListener("change",e=>{ state.startDate=e.target.value; saveState(); rebuildAll(); });
+$("#targetDate").addEventListener("change",e=>{ state.targetDate=e.target.value; saveState(); rebuildAll(); });
+$("#restDays").addEventListener("change",e=>{ state.restDays=e.target.value; saveState(); rebuildAll(); });
+
+// theme
+function applyTheme(){
+  document.documentElement.setAttribute("data-theme", state.theme==="light"?"light":"dark");
+  $("#themeBtn").firstChild.textContent = state.theme==="light"?"☀️ ":"🌙 ";
+}
+$("#themeBtn").addEventListener("click",()=>{
+  state.theme = state.theme==="light"?"dark":"light";
+  saveState(); applyTheme();
+});
+
+// reset
+$("#resetBtn").addEventListener("click",()=>{
+  if(confirm("هل تريد تصفير كل التقدّم؟ لا يمكن التراجع.")){
+    state.done={}; saveState(); rebuildAll(); toast("تم تصفير التقدّم");
+  }
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function init(){
+  $("#startDate").value = state.startDate;
+  $("#targetDate").value = state.targetDate;
+  $("#restDays").value = state.restDays;
+  applyTheme();
+  rebuildAll();
+  // open first subject by default
+  const first = $(".subject"); if(first) first.classList.add("open");
+}
+init();
+</script>
+</body>
+</html>
